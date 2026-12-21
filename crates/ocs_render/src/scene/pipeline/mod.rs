@@ -603,7 +603,7 @@ pub struct Pipeline {
     )>,
     pub cached_mesh_source: Option<std::sync::Arc<Vec<MeshLodSet>>>,
     pub cached_face3d_source: Option<std::sync::Arc<Vec<WireModel>>>,
-    pub cached_face3d_depth_source: Option<std::sync::Weak<rustc_hash::FxHashMap<u64, [f32; 2]>>>,
+    pub cached_face3d_depth_source: Option<std::sync::Weak<crate::scene::slot_table::DrawDepthMap>>,
     pub cached_fill_mode: bool,
     /// Last `(geometry_epoch, camera_generation)` value for which GPU buffers
     /// were uploaded. We re-upload when either side changes — pan/zoom bumps
@@ -877,7 +877,7 @@ impl Pipeline {
         &mut self,
         queue: &wgpu::Queue,
         patch: &crate::scene::WireGpuPatch,
-        depth_map: &rustc_hash::FxHashMap<u64, [f32; 2]>,
+        depth_map: &crate::scene::slot_table::DrawDepthMap,
         depth_generation: u64,
     ) -> Result<usize, &'static str> {
         let Some(slots) = self.analytic_slots.as_ref() else {
@@ -926,7 +926,7 @@ impl Pipeline {
         device: &wgpu::Device,
         queue: &wgpu::Queue,
         wires: &[WireModel],
-        depth_map: &rustc_hash::FxHashMap<u64, [f32; 2]>,
+        depth_map: &crate::scene::slot_table::DrawDepthMap,
         block_geometry: &mut wire_gpu::BlockGeometryCache,
     ) -> (
         std::sync::Arc<Vec<WireGpu>>,
@@ -1040,7 +1040,7 @@ impl Pipeline {
     fn classify_highlight_wires<'a>(
         wires: &[&'a WireModel],
         color: Option<[f32; 4]>,
-        depth_map: &rustc_hash::FxHashMap<u64, [f32; 2]>,
+        depth_map: &crate::scene::slot_table::DrawDepthMap,
     ) -> (
         Vec<CircleInstance>,
         Vec<EllipseInstance>,
@@ -1155,7 +1155,7 @@ impl Pipeline {
         queue: &wgpu::Queue,
         wires: &[&WireModel],
         color: [f32; 4],
-        depth_map: &rustc_hash::FxHashMap<u64, [f32; 2]>,
+        depth_map: &crate::scene::slot_table::DrawDepthMap,
         transient: &rustc_hash::FxHashSet<usize>,
     ) -> Vec<WireGpu> {
         const BUCKETS: usize = 32;
@@ -1244,7 +1244,7 @@ impl Pipeline {
         queue: &wgpu::Queue,
         wires: &[&WireModel],
         color: [f32; 4],
-        depth_map: &rustc_hash::FxHashMap<u64, [f32; 2]>,
+        depth_map: &crate::scene::slot_table::DrawDepthMap,
         annotation_context_wires: &[WireModel],
         lent: Option<LentArena<'_>>,
     ) -> Vec<WireGpu> {
@@ -1400,7 +1400,7 @@ impl Pipeline {
         hovered: &rustc_hash::FxHashSet<document::Handle>,
         selected_annotation: &std::sync::Arc<Vec<WireModel>>,
         hover_annotation: &[WireModel],
-        depth_map: &rustc_hash::FxHashMap<u64, [f32; 2]>,
+        depth_map: &crate::scene::slot_table::DrawDepthMap,
         selected_tint: Option<[f32; 4]>,
         wire_id: u64,
         depth_generation: u64,
@@ -1536,7 +1536,7 @@ impl Pipeline {
         selected: &rustc_hash::FxHashSet<document::Handle>,
         hovered: &rustc_hash::FxHashSet<document::Handle>,
         annotation_context_wires: &[WireModel],
-        depth_map: &rustc_hash::FxHashMap<u64, [f32; 2]>,
+        depth_map: &crate::scene::slot_table::DrawDepthMap,
         selected_tint: Option<[f32; 4]>,
         lent: Option<LentArena<'_>>,
     ) {
@@ -1567,7 +1567,7 @@ impl Pipeline {
         hovered: &rustc_hash::FxHashSet<document::Handle>,
         hover_exclude: &rustc_hash::FxHashSet<document::Handle>,
         annotation_context_wires: &[WireModel],
-        depth_map: &rustc_hash::FxHashMap<u64, [f32; 2]>,
+        depth_map: &crate::scene::slot_table::DrawDepthMap,
         selected_tint: Option<[f32; 4]>,
         lent: Option<LentArena<'_>>,
     ) {
@@ -1752,7 +1752,7 @@ analytic={:.1} regular={:.1} blocks={:.1}",
         selected: &rustc_hash::FxHashSet<document::Handle>,
         hovered: &rustc_hash::FxHashSet<document::Handle>,
         annotation_context_wires: &[WireModel],
-        depth_map: &rustc_hash::FxHashMap<u64, [f32; 2]>,
+        depth_map: &crate::scene::slot_table::DrawDepthMap,
         selected_tint: Option<[f32; 4]>,
     ) {
         self.upload_text_highlight_inner(
@@ -1780,7 +1780,7 @@ analytic={:.1} regular={:.1} blocks={:.1}",
         hovered: &rustc_hash::FxHashSet<document::Handle>,
         hover_exclude: &rustc_hash::FxHashSet<document::Handle>,
         annotation_context_wires: &[WireModel],
-        depth_map: &rustc_hash::FxHashMap<u64, [f32; 2]>,
+        depth_map: &crate::scene::slot_table::DrawDepthMap,
         selected_tint: Option<[f32; 4]>,
     ) {
         let perf_started = crate::perf::enabled().then(iced::time::Instant::now);
@@ -1798,7 +1798,7 @@ analytic={:.1} regular={:.1} blocks={:.1}",
         fn push_text(
             w: &WireModel,
             tint: [f32; 4],
-            depth_map: &rustc_hash::FxHashMap<u64, [f32; 2]>,
+            depth_map: &crate::scene::slot_table::DrawDepthMap,
             out: &mut Vec<text_gpu::TextVertex>,
         ) {
             let d = wire_gpu::wire_draw_depth(w, depth_map);
@@ -1815,7 +1815,7 @@ analytic={:.1} regular={:.1} blocks={:.1}",
             handle_val: u64,
             tint: [f32; 4],
             wires: &'a [WireModel],
-            depth_map: &rustc_hash::FxHashMap<u64, [f32; 2]>,
+            depth_map: &crate::scene::slot_table::DrawDepthMap,
             out: &mut Vec<text_gpu::TextVertex>,
             blocks: &mut Vec<&'a WireModel>,
         ) {
@@ -1921,7 +1921,7 @@ analytic={:.1} regular={:.1} blocks={:.1}",
         device: &wgpu::Device,
         queue: &wgpu::Queue,
         wires: &[WireModel],
-        depth_map: &rustc_hash::FxHashMap<u64, [f32; 2]>,
+        depth_map: &crate::scene::slot_table::DrawDepthMap,
         upload_analytical: bool,
     ) {
         let preview = (
@@ -1944,7 +1944,7 @@ analytic={:.1} regular={:.1} blocks={:.1}",
         device: &wgpu::Device,
         queue: &wgpu::Queue,
         wires: &[WireModel],
-        depth_map: &rustc_hash::FxHashMap<u64, [f32; 2]>,
+        depth_map: &crate::scene::slot_table::DrawDepthMap,
         upload_analytical: bool,
     ) -> SharedOverlayGpu {
         let preview = (
@@ -1985,7 +1985,7 @@ analytic={:.1} regular={:.1} blocks={:.1}",
         queue: &wgpu::Queue,
         verts: &[text_gpu::TextVertex],
         wires: &[WireModel],
-        depth_map: &rustc_hash::FxHashMap<u64, [f32; 2]>,
+        depth_map: &crate::scene::slot_table::DrawDepthMap,
     ) {
         self.overlay_text_gpu = if verts.is_empty() {
             Vec::new()
@@ -2004,7 +2004,7 @@ analytic={:.1} regular={:.1} blocks={:.1}",
         device: &wgpu::Device,
         queue: &wgpu::Queue,
         wires: &[WireModel],
-        depth_map: &rustc_hash::FxHashMap<u64, [f32; 2]>,
+        depth_map: &crate::scene::slot_table::DrawDepthMap,
     ) {
         self.upload_preview_wire_parts(device, queue, wires, depth_map, true);
     }
@@ -2014,7 +2014,7 @@ analytic={:.1} regular={:.1} blocks={:.1}",
         device: &wgpu::Device,
         queue: &wgpu::Queue,
         wires: &[WireModel],
-        depth_map: &rustc_hash::FxHashMap<u64, [f32; 2]>,
+        depth_map: &crate::scene::slot_table::DrawDepthMap,
         upload_analytical: bool,
     ) {
         if wires.is_empty() {
@@ -2469,7 +2469,7 @@ analytic={:.1} regular={:.1} blocks={:.1}",
         wireframe_only: bool,
         show_2d_solid_fills: bool,
         view_dir: glam::Vec3,
-        depth_map: &rustc_hash::FxHashMap<u64, [f32; 2]>,
+        depth_map: &crate::scene::slot_table::DrawDepthMap,
     ) {
         let perf_started = crate::perf::enabled().then(iced::time::Instant::now);
         // Edge buffer is always built from `face3d_wires`, so 3DFACE
@@ -3044,7 +3044,7 @@ analytic={:.1} regular={:.1} blocks={:.1}",
         device: &wgpu::Device,
         queue: &wgpu::Queue,
         wires: &std::sync::Arc<Vec<WireModel>>,
-        depth_map: &rustc_hash::FxHashMap<u64, [f32; 2]>,
+        depth_map: &crate::scene::slot_table::DrawDepthMap,
     ) -> bool {
         let unchanged = self.cached_halo_source.as_ref().is_some_and(|source| {
             std::sync::Arc::ptr_eq(source, wires) || (source.is_empty() && wires.is_empty())
@@ -3225,7 +3225,7 @@ analytic={:.1} regular={:.1} blocks={:.1}",
         verts: &[text_gpu::TextVertex],
         wires: &[WireModel],
         hidden: Option<&rustc_hash::FxHashSet<document::Handle>>,
-        depth_map: &rustc_hash::FxHashMap<u64, [f32; 2]>,
+        depth_map: &crate::scene::slot_table::DrawDepthMap,
     ) {
         let perf_started = crate::perf::enabled().then(iced::time::Instant::now);
         self.sync_text_atlas(device, queue);
@@ -6743,7 +6743,7 @@ pub struct ArenaPrewarmRequest {
     pub content_id: u64,
     pub depth_generation: u64,
     pub wires: std::sync::Arc<Vec<crate::scene::WireModel>>,
-    pub depths: std::sync::Arc<rustc_hash::FxHashMap<u64, [f32; 2]>>,
+    pub depths: std::sync::Arc<crate::scene::slot_table::DrawDepthMap>,
     /// The drawing's 3D faces, drawn apart from these wires (as the view
     /// splits them off before building the arena).
     pub face3d: std::sync::Arc<rustc_hash::FxHashSet<u64>>,

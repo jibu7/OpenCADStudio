@@ -272,10 +272,10 @@ pub struct ViewportData {
     /// See `Scene::draw_depth_generation`. Cached uploads that bake a depth are
     /// only reusable while this is unchanged.
     pub(in crate::scene) draw_depth_generation: u64,
-    pub(in crate::scene) draw_depths: std::sync::Weak<rustc_hash::FxHashMap<u64, [f32; 2]>>,
+    pub(in crate::scene) draw_depths: std::sync::Weak<crate::scene::slot_table::DrawDepthMap>,
     /// Keeps `draw_depths` alive for off-screen async captures even if the
     /// live scene mutates or closes before the worker thread prepares.
-    pub(in crate::scene) _draw_depths_copy: Option<Arc<rustc_hash::FxHashMap<u64, [f32; 2]>>>,
+    pub(in crate::scene) _draw_depths_copy: Option<Arc<crate::scene::slot_table::DrawDepthMap>>,
     pub(in crate::scene) hatches: Arc<Vec<HatchModel>>,
     /// Wipeout fills — rendered in a separate pass AFTER wires.
     pub(in crate::scene) wipeout_hatches: Arc<Vec<HatchModel>>,
@@ -2834,7 +2834,7 @@ impl Primitive {
         queue: &iced::wgpu::Queue,
         vp: &ViewportData,
         wires: &[WireModel],
-        draw_depths: &rustc_hash::FxHashMap<u64, [f32; 2]>,
+        draw_depths: &crate::scene::slot_table::DrawDepthMap,
         lent: Option<crate::scene::pipeline::LentArena<'_>>,
         arena_content: u64,
     ) -> (bool, bool) {
@@ -6200,7 +6200,7 @@ impl Scene {
         wires: &[WireModel],
         wire_content_id: u64,
         source_key: u64,
-        depth_map: &rustc_hash::FxHashMap<u64, [f32; 2]>,
+        depth_map: &crate::scene::slot_table::DrawDepthMap,
     ) -> std::sync::Arc<Vec<crate::scene::pipeline::text_gpu::TextVertex>> {
         self.gather_shown_text_verts(wires, wire_content_id, source_key, None, depth_map)
     }
@@ -6221,7 +6221,7 @@ impl Scene {
         wire_content_id: u64,
         source_key: u64,
         hidden: Option<&rustc_hash::FxHashSet<Handle>>,
-        depth_map: &rustc_hash::FxHashMap<u64, [f32; 2]>,
+        depth_map: &crate::scene::slot_table::DrawDepthMap,
     ) -> std::sync::Arc<Vec<crate::scene::pipeline::text_gpu::TextVertex>> {
         use std::sync::Arc;
         let limit = self.text_cache_limit();

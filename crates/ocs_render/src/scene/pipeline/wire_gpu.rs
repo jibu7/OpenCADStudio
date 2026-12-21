@@ -1277,7 +1277,7 @@ impl<'a> BlockRef<'a> {
     /// line of one copy shares it and they can share a placement record.
     pub fn depth_parts(
         &self,
-        depth_map: &rustc_hash::FxHashMap<u64, [f32; 2]>,
+        depth_map: &crate::scene::slot_table::DrawDepthMap,
         rank: f32,
     ) -> [f32; 2] {
         let base = fast_parse_u64(&self.named().name).and_then(|h| depth_map.get(&h).copied());
@@ -1343,7 +1343,7 @@ pub(super) fn visit_block_leaves<'a>(wire: &'a WireModel, mut visit: impl FnMut(
 
 pub(super) fn push_stub_analytical_instances(
     wire: &WireModel,
-    depth_map: &rustc_hash::FxHashMap<u64, [f32; 2]>,
+    depth_map: &crate::scene::slot_table::DrawDepthMap,
     circles: &mut Vec<super::circle_gpu::CircleInstance>,
     ellipses: &mut Vec<super::ellipse_gpu::EllipseInstance>,
 ) {
@@ -1383,7 +1383,7 @@ pub(super) fn push_stub_analytical_instances(
 
 pub fn wire_draw_depth(
     wire: &WireModel,
-    depth_map: &rustc_hash::FxHashMap<u64, [f32; 2]>,
+    depth_map: &crate::scene::slot_table::DrawDepthMap,
 ) -> f32 {
     let base = fast_parse_u64(&wire.name).and_then(|h| depth_map.get(&h).copied());
     match (base, wire.depth_override()) {
@@ -1516,7 +1516,7 @@ impl BlockWireGpu {
         device: &wgpu::Device,
         queue: &wgpu::Queue,
         wires: &[BlockRef<'_>],
-        depth_map: &rustc_hash::FxHashMap<u64, [f32; 2]>,
+        depth_map: &crate::scene::slot_table::DrawDepthMap,
         color_override: Option<[f32; 4]>,
         target: BlockWireTarget<'_>,
         cache: Option<&mut BlockGeometryCache>,
@@ -1541,7 +1541,7 @@ impl BlockWireGpu {
         device: &wgpu::Device,
         queue: &wgpu::Queue,
         wires: &[BlockRef<'_>],
-        depth_map: &rustc_hash::FxHashMap<u64, [f32; 2]>,
+        depth_map: &crate::scene::slot_table::DrawDepthMap,
         target: BlockWireTarget<'_>,
         cache: Option<&mut BlockGeometryCache>,
     ) -> (Vec<Self>, Option<BlockTracking>) {
@@ -1552,7 +1552,7 @@ impl BlockWireGpu {
         device: &wgpu::Device,
         queue: &wgpu::Queue,
         wires: &[BlockRef<'_>],
-        depth_map: &rustc_hash::FxHashMap<u64, [f32; 2]>,
+        depth_map: &crate::scene::slot_table::DrawDepthMap,
         color_override: Option<[f32; 4]>,
         target: BlockWireTarget<'_>,
         mut cache: Option<&mut BlockGeometryCache>,
@@ -2232,7 +2232,7 @@ pub fn wire_look(wire: &WireModel) -> super::analytic_slots::WireLook {
 /// compares against the slots recorded at upload.
 pub fn new_blocks(
     blocks: &[BlockRef<'_>],
-    depth_map: &rustc_hash::FxHashMap<u64, [f32; 2]>,
+    depth_map: &crate::scene::slot_table::DrawDepthMap,
 ) -> Vec<super::analytic_slots::NewBlock> {
     blocks
         .iter()
@@ -2358,7 +2358,7 @@ fn block_instances(
     group: &[BlockRef<'_>],
     base: crate::scene::model::instance_model::RenderInstance,
     mesh_edge: bool,
-    depth_map: &rustc_hash::FxHashMap<u64, [f32; 2]>,
+    depth_map: &crate::scene::slot_table::DrawDepthMap,
 ) -> Vec<BlockWireInstance> {
     let rank = group_rank(group, mesh_edge);
     group
@@ -2472,7 +2472,7 @@ impl WireGpu {
         queue: &wgpu::Queue,
         wires: &[&WireModel],
         color: [f32; 4],
-        depth_map: &rustc_hash::FxHashMap<u64, [f32; 2]>,
+        depth_map: &crate::scene::slot_table::DrawDepthMap,
         const_bgl: Option<&wgpu::BindGroupLayout>,
     ) -> Vec<Self> {
         if let Some(const_bgl) = const_bgl {
@@ -2538,7 +2538,7 @@ impl WireGpu {
         device: &wgpu::Device,
         queue: &wgpu::Queue,
         wires: &[&WireModel],
-        depth_map: &rustc_hash::FxHashMap<u64, [f32; 2]>,
+        depth_map: &crate::scene::slot_table::DrawDepthMap,
         mesh_edge: bool,
         const_bgl: Option<&wgpu::BindGroupLayout>,
     ) -> Vec<Self> {
@@ -2626,7 +2626,7 @@ impl WireGpu {
         device: &wgpu::Device,
         queue: &wgpu::Queue,
         wires: &[WireModel],
-        depth_map: &rustc_hash::FxHashMap<u64, [f32; 2]>,
+        depth_map: &crate::scene::slot_table::DrawDepthMap,
         mesh_edge: bool,
         const_bgl: Option<&wgpu::BindGroupLayout>,
     ) -> Vec<Self> {
@@ -2712,7 +2712,7 @@ impl WireGpu {
         device: &wgpu::Device,
         queue: &wgpu::Queue,
         wires: &[WireModel],
-        depth_map: &rustc_hash::FxHashMap<u64, [f32; 2]>,
+        depth_map: &crate::scene::slot_table::DrawDepthMap,
         const_bgl: Option<&wgpu::BindGroupLayout>,
     ) -> Vec<Self> {
         let total_segs: usize = wires.iter().map(|w| w.points.len().saturating_sub(1)).sum();
